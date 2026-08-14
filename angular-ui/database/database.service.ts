@@ -7,6 +7,11 @@ import { Metric, MetricType } from '../src/models/metric';
 import { Event } from '../src/models/event';
 import { Note } from '../src/models/note';
 
+/**
+ * better-sqlite3 implementation of the local database. The packaged app loads
+ * the sql.js implementation in database.service.js; this typed version mirrors
+ * the same schema and queries.
+ */
 export class DatabaseService {
   private db: Database.Database | null = null;
 
@@ -180,6 +185,7 @@ export class DatabaseService {
     stmt.run(child.first_name, child.last_name, child.birthday, child.child_id);
   }
   
+  // TODO: not implemented; the sql.js implementation joins notes to the day's metrics and events.
   public getNotesByDayAndChild(child_id: number, date: Date): Note[] {
     if (!this.db) throw new Error('Database not initialized');
 
@@ -189,6 +195,7 @@ export class DatabaseService {
   public getFeedingByDayAndChild(child_id: number, date: Date): Metric[] {
     if (!this.db) throw new Error('Database not initialized');
 
+    // Timestamps are stored as ISO strings, so a date prefix match selects a single day.
     const dateStr = date.toISOString().split('T')[0] + '%';
     const stmt = this.db.prepare('SELECT * FROM metrics WHERE child_id = ? AND metric_date_time LIKE ? AND metric_type = 0');
     return stmt.all(child_id, dateStr) as Metric[];

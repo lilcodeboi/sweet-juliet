@@ -6,6 +6,7 @@ import { DatabaseService } from '../../services/database.service';
 import { User } from '../../models/user';
 import { Child } from '../../models/child';
 
+/** Registers a new account together with the child it tracks, then returns to login. */
 @Component({
   selector: 'app-signup',
   imports: [ReactiveFormsModule, CommonModule],

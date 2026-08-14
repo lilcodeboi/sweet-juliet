@@ -7,6 +7,10 @@ import { ReactiveFormsModule, FormGroup, FormBuilder } from '@angular/forms';
 import { MetricType, MetricUnit } from '../../models/metric';
 import 'chartjs-adapter-date-fns'; 
 
+/**
+ * Charts a metric over time. Cumulative metrics (feeding, sleep) are summed per
+ * time unit, while biometrics (height, weight) show the highest reading.
+ */
 @Component({
   selector: 'app-progression',
   imports: [CommonModule, ReactiveFormsModule],
@@ -19,7 +23,6 @@ export class Progression implements AfterViewInit {
   authService = inject(AuthService);
   databaseService = inject(DatabaseService);
   fb = inject(FormBuilder);
-  metricsCount = 0;
   chartData: any[] = [];
   timeUnit = 'day';
 
@@ -28,6 +31,7 @@ export class Progression implements AfterViewInit {
   private taskbarColor = '#f1e6da';
   private hoverAccentColor = '#a8d8c2';
 
+  /** Sums metric values within each day/week/month/year bucket. */
   private aggregateMetricsByTimeUnit(metrics: any[]): any[] {
     const aggregateTotals: { [key: string]: number } = {};
     
@@ -77,6 +81,7 @@ export class Progression implements AfterViewInit {
     })).sort((a, b) => a.x - b.x);
   }
 
+  /** Keeps the largest metric value within each day/week/month/year bucket. */
   private aggregateMetricsByHighest(metrics: any[]): any[] {
     const highestValues: { [key: string]: number } = {};
     
@@ -117,6 +122,7 @@ export class Progression implements AfterViewInit {
     })).sort((a, b) => a.x - b.x);
   }
 
+  /** Start of the week (Sunday, midnight) containing the given date, used as a bucket key. */
   getSundayOfCurrentWeek(inputDate: Date = new Date()): string {
     const dateCopy = new Date(inputDate.getTime());
     const currentDayIndex = dateCopy.getDay();
@@ -128,6 +134,7 @@ export class Progression implements AfterViewInit {
     return dateCopy.toDateString();
   }
 
+  /** Switches the chart's x-axis granularity and its tick label format. */
   changeTimeUnit(newUnit: string) {
     if (this.chart) {
       (this.chart.options.scales as any)['x'].time.unit = newUnit;
@@ -220,7 +227,6 @@ export class Progression implements AfterViewInit {
         }
       });
       this.databaseService.getWeightMetrics().then(metrics => {
-        this.metricsCount = metrics.length;
         if (this.chart) {
           this.chartData = this.aggregateMetricsByHighest(metrics);
           this.chart.data.datasets[0].data = this.chartData;

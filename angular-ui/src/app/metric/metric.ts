@@ -8,6 +8,10 @@ import { Note } from '../../models/note';
 import { CommonModule } from '@angular/common';
 import { MetricUnit, MetricType } from '../../models/metric';
 
+/**
+ * Create, edit, and delete a single metric (feeding, sleep, height, weight)
+ * along with its optional note. An `id` of -1 means "new metric for `date`".
+ */
 @Component({
   selector: 'app-metric',
   imports: [ReactiveFormsModule, CommonModule],
@@ -31,7 +35,6 @@ export class MetricComponent implements OnInit {
   @Input() type?: string;
   @Input() date?: string;
   metricId: number = 0;
-  dbResult: any = null;
   metricDate = new Date();
 
   ngOnInit() {
@@ -54,7 +57,6 @@ export class MetricComponent implements OnInit {
     if (this.metricId && this.metricId !== -1) {
       this.metricExists = true;
       this.databaseService.getMetric(this.metricId).then((metric) => {
-        this.dbResult = metric;
         if (!metric) {
           console.error('Metric not found');
           return;
@@ -68,7 +70,6 @@ export class MetricComponent implements OnInit {
           metricValue: metric.metric_record
         });
       }).catch((error) => {
-        this.dbResult = error;
         console.error('Error loading metric:', error);
       });
       this.databaseService.getNotesByMetricId(this.metricId).then((notes) => {
@@ -92,6 +93,7 @@ export class MetricComponent implements OnInit {
     if (this.metricExists) {
       const metric: Metric = {
         metric_id: this.metricId,
+        // Keep the original day and apply only the edited time.
         metric_date_time: `${this.metric?.metric_date_time.split('T')[0]} ${this.metricForm.value.metricTime}`,
         metric_type: this.metricForm.value.metricType,
         child_id: child.child_id,
@@ -150,6 +152,7 @@ export class MetricComponent implements OnInit {
     this.router.navigate(['/summary']);
   }
 
+  /** Unit label for the currently selected metric type, e.g. 'oz' or 'hrs'. */
   getMetricUnit(): string {
     const formValue = this.metricForm.get('metricType')?.value;
     

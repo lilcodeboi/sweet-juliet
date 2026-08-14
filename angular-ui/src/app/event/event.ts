@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { Event } from '../../models/event';
 import { Note } from '../../models/note';
 
+/** Create, edit, and delete a calendar event along with its optional note. */
 @Component({
   selector: 'app-event',
   imports: [ReactiveFormsModule, CommonModule],
@@ -51,6 +52,7 @@ export class EventComponent implements OnInit {
           return;
         }
         this.event = event;
+        // datetime-local inputs expect local time, so shift the stored UTC value before trimming to `YYYY-MM-DDTHH:mm`.
         const dateTime = new Date(event.event_start_date_time);
         const localDateTime = new Date(dateTime.getTime() - (dateTime.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
         this.eventForm.patchValue({

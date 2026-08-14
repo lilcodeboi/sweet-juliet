@@ -5,6 +5,10 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractContro
 import { User } from '../../models/user';
 import { Child } from '../../models/child';
 
+/**
+ * Group validator that flags `confirmPassword` with `passwordMismatch` when the
+ * two password fields differ, and clears only that error once they match again.
+ */
 export const passwordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const password = control.get('password');
   const confirmPassword = control.get('confirmPassword');
@@ -26,6 +30,7 @@ export const passwordMatchValidator: ValidatorFn = (control: AbstractControl): V
   return { passwordMismatch: true };
 };
 
+/** Views and edits the account, child, and password details; each form starts disabled until edited. */
 @Component({
   selector: 'app-profile',
   imports: [ReactiveFormsModule],

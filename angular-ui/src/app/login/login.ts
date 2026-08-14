@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { DatabaseService } from '../../services/database.service';
 import { AuthService } from '../../services/auth.service';
 
+/** Signs a user in against the local database and loads their first child into the session. */
 @Component({
   selector: 'app-login',
   imports: [ReactiveFormsModule, CommonModule],

@@ -6,6 +6,7 @@ import { Metric } from '../models/metric';
 import { Note } from '../models/note';
 import { AuthService } from './auth.service';
 
+/** Shape of the IPC bridge exposed by preload.js. */
 declare global {
   interface Window {
     electronAPI: {
@@ -49,6 +50,11 @@ declare global {
   }
 }
 
+/**
+ * Renderer-side data access layer. Every call is forwarded over IPC to the
+ * SQLite database owned by the Electron main process; passwords are hashed here
+ * so plaintext never crosses the bridge.
+ */
 @Injectable({
   providedIn: 'root'
 })

@@ -1,4 +1,10 @@
+/**
+ * Electron main process: owns the application window and the SQLite database,
+ * and exposes the database to the renderer through IPC handlers.
+ */
 const { app, BrowserWindow, Menu, ipcMain } = require('electron');
+
+// Squirrel runs the app during install/uninstall to create shortcuts; exit immediately in that case.
 if (require('electron-squirrel-startup')) {
   app.quit();
 }
@@ -20,12 +26,12 @@ function createWindow() {
       nodeIntegration: false
     }
   });
-  // mainWindow.webContents.openDevTools();
   mainWindow.loadFile(path.join(__dirname, 'dist/sweet-juliet/browser/index.html'));
 }
 
 app.whenReady().then(async () => {
   databaseService = new DatabaseService();
+  // The database initializes asynchronously in its constructor; give it time before serving IPC calls.
   await new Promise(resolve => setTimeout(resolve, 100));
   setupIpcHandlers();
   createWindow();
@@ -38,6 +44,7 @@ app.on('window-all-closed', () => {
   }
 });
 
+/** Registers one IPC handler per database operation used by the renderer. */
 function setupIpcHandlers() {
   ipcMain.handle('createUser', async (event, user) => {
     return databaseService.createUser(user);

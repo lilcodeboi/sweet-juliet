@@ -5,6 +5,7 @@ export enum MetricType {
   Weight = 3
 }
 
+/** Display unit for each metric type. */
 export const MetricUnit = {
   [MetricType.Feeding]: 'oz',
   [MetricType.Sleep]: 'hrs',

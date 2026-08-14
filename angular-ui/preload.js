@@ -1,3 +1,7 @@
+/**
+ * Preload script: exposes the database IPC channels registered in main.js to the
+ * Angular renderer as `window.electronAPI`, keeping context isolation enabled.
+ */
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {

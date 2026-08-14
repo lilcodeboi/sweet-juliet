@@ -1,3 +1,7 @@
+/**
+ * Runs a Lighthouse snapshot audit against the packaged Electron app by
+ * launching it with remote debugging enabled and attaching Puppeteer.
+ */
 import { spawn } from 'child_process';
 import puppeteer from 'puppeteer-core';
 import { startFlow } from 'lighthouse'; 

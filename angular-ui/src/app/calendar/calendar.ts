@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { Event } from '../../models/event';
 import { Metric, MetricType, MetricUnit } from '../../models/metric';
 
+/** Month/week/day calendar showing the child's events and logged metrics. */
 @Component({
   selector: 'app-calendar',
   imports: [FullCalendarModule],
@@ -42,6 +43,7 @@ export class Calendar {
     this.calendarOptions.dateClick = this.handleDateClick.bind(this);
   }
 
+  /** Feeds FullCalendar with the child's events and metrics as calendar entries. */
   private async loadEvents(info: any) {
     const child = this.authService.getCurrentChild();
     if (!child) {
@@ -64,6 +66,7 @@ export class Calendar {
       const calendarMetrics = metrics.map((metric: Metric) => ({
         title: MetricType[metric.metric_type] + ' - ' + metric.metric_record + ' ' + MetricUnit[metric.metric_type],
         start: metric.metric_date_time,
+        // Sleep is recorded in hours and rendered as a span; other metrics are point-in-time.
         end: metric.metric_type === MetricType.Sleep ? new Date(new Date(metric.metric_date_time).getTime() + metric.metric_record * 60000 * 60) : new Date(new Date(metric.metric_date_time).getTime() + 60000),
         id: metric.metric_id,
         extendedProps: {

@@ -7,6 +7,7 @@ import { Note } from '../../models/note';
 import { Event } from '../../models/event';
 import { Metric, MetricType, MetricUnit } from '../../models/metric';
 
+/** Daily overview of a child's feedings, sleep, biometrics, notes, and upcoming events. */
 @Component({
   selector: 'app-summary',
   imports: [CommonModule],
@@ -55,6 +56,7 @@ export class Summary implements OnInit {
     });
   }
 
+  /** Loads every section for `summaryDate` and links each note to the event or metric it belongs to. */
   loadData() {
     this.sleepCount = 0;
     this.feedingCount = 0;

@@ -2,6 +2,10 @@ const initSqlJs = require('sql.js');
 const fs = require('fs');
 const path = require('path');
 
+/**
+ * SQLite persistence used by the Electron main process. The database is held in
+ * memory by sql.js and flushed to `sweet-juliet.db` after every write.
+ */
 class DatabaseService {
   constructor() {
     this.db = null;
@@ -273,6 +277,7 @@ class DatabaseService {
     this.saveDatabase();
   }
 
+  /** Returns every note attached to a metric or event that falls on the given local day. */
   getNotesByDayAndChild(child_id, date) {
     if (!this.db) throw new Error('Database not initialized');
 
